@@ -110,10 +110,10 @@ h1 {
     border-radius: 0.5vw;
     border: 1px solid rgba(0,0,0, 0.3);
 }
-.inProgress {
+#inProgress {
     background-color: rgb(80, 200, 120, 0.7);
 }
-.notStarted {
+#notStarted {
     background-color: rgb(240,128,128,0.5);
 }
 .done {
@@ -159,14 +159,21 @@ input[type="date"] {
     font-family: sans-serif;
     color:rgba(0,0,0, 0.7);
 }
-#addTaskHeaderFormPage {
-    display: flex;
-    flex-direction: column;
-    max-width: 60%;
-    padding-top: 2vh;
-    margin-left: 22vw;
-    margin-right: 2vw;
-    row-gap: 2vh;
+dialog {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  position: absolute;
+  background: #eee;
+  padding: 1rem;
+  width: 24rem;
+  border: 1px solid rgb(55, 55, 55);
+}
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
 }
 #homePage {
     display: flex;
