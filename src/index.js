@@ -1,5 +1,7 @@
 import "./styles.css"
 import { moveToArchive, addTaskToHomeDOM, unArchive, changeProgressStatus } from "./domMethods.js"
+// also when page loads for the first time, pull from previous localstorage
+
 
 const homePage = document.getElementById("homePage")
 const archivePage = document.getElementById("archivePage")
@@ -18,6 +20,10 @@ class Task {
 const addTaskToHome = (task, date, progress) => {
     const taskRow = new Task(task, date, progress)
     tasks.push(taskRow) // Add to tasks[]
+
+    localStorage.setItem('tasks', JSON.stringify(tasks))
+    console.log(tasks)
+
     addTaskToHomeDOM(taskRow)
 }
 
@@ -34,7 +40,12 @@ const handleDoneCheckBox = (e) => {
     const taskRow = new Task(arr[0], arr[1], "Complete")
 
     for (let i = 0; i < tasks.length; i++) { // Remove from tasks[]
-       if (tasks[i].task === taskRow.task) tasks.splice(i, 1)
+       if (tasks[i].task === taskRow.task) {
+        tasks.splice(i, 1)
+
+        localStorage.setItem('tasks', JSON.stringify(tasks))
+        console.log(tasks)
+       }
     }
     moveToArchive(taskRow)
 }
@@ -79,11 +90,25 @@ const setUpPage = () => {
                 e.target.parentNode.children[1].textContent, 
                 "Not Started")
             tasks.push(taskRow)
+
+            localStorage.setItem('tasks', JSON.stringify(tasks))
+            console.log(tasks)
         } else return
     })
     homePage.addEventListener("click", (e) => {
-        if (e.target.classList[0] === "progress")
-        changeProgressStatus(e)
+        if (e.target.classList[0] === "progress") {
+            changeProgressStatus(e)
+
+            for (let i = 0; i < tasks.length; i++) { // Update tasks
+                if (tasks[i].task === e.target.parentNode.firstChild.textContent) {
+                    tasks[i].progress = (tasks[i].progress === "Not Started") 
+                                    ? "In Progress" : "Not Started"
+                                    
+                    localStorage.setItem('tasks', JSON.stringify(tasks))
+                    console.log(tasks)
+                }
+            }
+        }
         else if (e.target.classList[0] === "done")
             handleDoneCheckBox(e)
         else
@@ -91,4 +116,17 @@ const setUpPage = () => {
     })
 }
 
+function loadFromLocalStorage() { // tasks = [] at new load
+    const jsonParsed = JSON.parse(localStorage.getItem('tasks'))
+    console.log(tasks)
+
+    for (const item of jsonParsed) {
+        const taskRow = new Task(item.task, item.date, item.progress)
+        tasks.push(taskRow)
+        addTaskToHomeDOM(taskRow)
+    }
+    console.log(tasks)
+}
+
 setUpPage()
+loadFromLocalStorage()
