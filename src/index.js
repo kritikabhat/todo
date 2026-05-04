@@ -10,6 +10,7 @@ const leftBar = document.getElementById("leftBar")
 const dialog = document.querySelector("dialog")
 
 const tasks = []
+const archive = []
 class Task {
     constructor(task, date, progress) {
         this.task = task
@@ -20,10 +21,8 @@ class Task {
 const addTaskToHome = (task, date, progress) => {
     const taskRow = new Task(task, date, progress)
     tasks.push(taskRow) // Add to tasks[]
-
     localStorage.setItem('tasks', JSON.stringify(tasks))
-    console.log(tasks)
-
+    localStorage.setItem('archive', JSON.stringify(archive))
     addTaskToHomeDOM(taskRow)
 }
 
@@ -39,15 +38,18 @@ const handleDoneCheckBox = (e) => {
     }
     const taskRow = new Task(arr[0], arr[1], "Complete")
 
+    // Removed from tasks[] and moved to archive[]
     for (let i = 0; i < tasks.length; i++) { // Remove from tasks[]
        if (tasks[i].task === taskRow.task) {
         tasks.splice(i, 1)
+        archive.push(taskRow)
 
         localStorage.setItem('tasks', JSON.stringify(tasks))
-        console.log(tasks)
+        localStorage.setItem('archive', JSON.stringify(archive))
        }
     }
     moveToArchive(taskRow)
+
 }
 const handleSubmitTaskHomeBtn = () => {
     const task = document.getElementById("task")
@@ -84,15 +86,22 @@ const setUpPage = () => {
     })
     archivePage.addEventListener("click", (e) => {
         if (e.target.classList[0] === "progress") {
+            // Remove from archive[], add to tasks[]
             unArchive(e)
-            const taskRow = new Task( // Re-Add to tasks []
+
+            for (let i = 0; i < archive.length; i++) {
+                if (archive[i] === e.target.parentNode.firstChild) {
+                    archive[i].splice(i, 1)
+                }
+            }
+            const taskRow = new Task(
                 e.target.parentNode.children[0].textContent, 
                 e.target.parentNode.children[1].textContent, 
                 "Not Started")
             tasks.push(taskRow)
 
             localStorage.setItem('tasks', JSON.stringify(tasks))
-            console.log(tasks)
+            localStorage.setItem('tasks', JSON.stringify(archive))
         } else return
     })
     homePage.addEventListener("click", (e) => {
@@ -105,7 +114,7 @@ const setUpPage = () => {
                                     ? "In Progress" : "Not Started"
                                     
                     localStorage.setItem('tasks', JSON.stringify(tasks))
-                    console.log(tasks)
+                    localStorage.setItem('archive', JSON.stringify(archive))
                 }
             }
         }
@@ -116,17 +125,27 @@ const setUpPage = () => {
     })
 }
 
-function loadFromLocalStorage() { // tasks = [] at new load
-    const jsonParsed = JSON.parse(localStorage.getItem('tasks'))
-    console.log(tasks)
+function reloadFromLocalStorage() { // reload tasks[], archive[] 
+    const jsonParsedTasks = JSON.parse(localStorage.getItem('tasks'))
+    const jsonParsedArchive = JSON.parse(localStorage.getItem('archive'))
 
-    for (const item of jsonParsed) {
+    for (const item of jsonParsedTasks) {
         const taskRow = new Task(item.task, item.date, item.progress)
         tasks.push(taskRow)
         addTaskToHomeDOM(taskRow)
     }
-    console.log(tasks)
+    for (const item of jsonParsedArchive) {
+        const taskRow = new Task(item.task, item.date, item.progress)
+        archive.push(taskRow)
+        moveToArchive(taskRow)
+    }
+}
+
+function deleteTaskPermanently() {
+    if (!confirm("Are you sure you want to permanently delete this task?"))
+                return
+    // delete permanently from archive area
 }
 
 setUpPage()
-loadFromLocalStorage()
+reloadFromLocalStorage()
