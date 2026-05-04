@@ -1,12 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-</head>
-<body>
-    
-</body>
+  <head>
+    <meta charset="utf-8"/>
+    <title>ToDo</title>
+  </head>
+  
+  <header id="headerDiv">
+    <div id="logo">
+      <h1>Tasks To Do</h1>
+    </div>
+    <div id="addBtnDiv">
+      <button type="button" class="button" id="addHeaderBtn">+ Task</button>
+    </div>
+  </header>
+
+  <body>
+    <div id="container">
+      <div id="leftBar">
+        <button type="button" class="button wideBtn" id="homeLeftBarBtn">Home</button>
+        <button type="button" class="button wideBtn" id="archiveLeftBarBtn">Archive</button>
+      </div>
+
+      <div id="addTaskHeaderFormPage" class="hidden">
+        <form method="post" id="taskForm">
+          <label for="task" style="font-size: large;">ADD TASK</label>
+          <input type="text" onkeydown="return (event.keyCode!=13);" id="task" placeholder="Task">
+          <input type="date" id="date">
+          <select id="progressCheckBox" name="progressCheckBox">
+            <option value="notStarted">NOT STARTED</option>
+            <option value="inProgress">IN PROGRESS</option>
+          </select>
+          <button type="button" class="button" id="submitTaskHeaderBtn">Submit</button>
+        </form>
+      </div>
+      
+      <div id="homePage" class="homePage">
+        <div class="rowHeader">
+            <div class="task">Task</div>
+            <div class="date">Deadline</div>
+            <div class="progress">Progress</div>
+            <div class="done">Done</div>
+        </div>
+      </div>
+
+      <div id="archivePage" class="hidden">
+        <div class="rowHeader">
+            <div class="task">Task</div>
+            <div class="date">Deadline</div>
+            <div class="progress">Progress</div>
+        </div>
+      </div>
+
+      <div id="listTasksInProjectPage" class="hidden">
+      </div>
+
+    </div>
+  </body>
 </html>
